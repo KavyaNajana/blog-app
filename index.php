@@ -2,14 +2,58 @@
 session_start();
 include 'db.php';
 
-$result = mysqli_query($conn,"SELECT * FROM posts");
+/* ---------------- SEARCH ---------------- */
+
+$search = "";
+
+if(isset($_GET['search']))
+{
+    $search = $_GET['search'];
+}
+
+/* ---------------- PAGINATION ---------------- */
+
+$limit = 3;
+
+$page = isset($_GET['page']) ? $_GET['page'] : 1;
+
+$start = ($page - 1) * $limit;
+
+/* ---------------- FETCH POSTS ---------------- */
+
+$query = "SELECT * FROM posts
+          WHERE title LIKE '%$search%'
+          OR content LIKE '%$search%'
+          ORDER BY id DESC
+          LIMIT $start, $limit";
+
+$result = mysqli_query($conn, $query);
+
+/* ---------------- TOTAL POSTS ---------------- */
+
+$total_query = "SELECT COUNT(*) AS total FROM posts
+                WHERE title LIKE '%$search%'
+                OR content LIKE '%$search%'";
+
+$total_result = mysqli_query($conn, $total_query);
+
+$total_row = mysqli_fetch_assoc($total_result);
+
+$total_posts = $total_row['total'];
+
+$total_pages = ceil($total_posts / $limit);
+
 ?>
 
 <!DOCTYPE html>
 <html>
+
 <head>
+
     <title>Blog Application</title>
+
     <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
@@ -20,7 +64,7 @@ $result = mysqli_query($conn,"SELECT * FROM posts");
 
 <!-- Navigation -->
 
-<div style="margin-bottom:20px;">
+<div class="nav">
 
 <a href="index.php">Home</a>
 
@@ -60,7 +104,24 @@ if(isset($_SESSION['user']))
 
 <hr><br>
 
-<!-- Display Posts -->
+<!-- SEARCH FORM -->
+
+<form method="GET" class="search-form">
+
+<input type="text"
+       name="search"
+       placeholder="Search posts..."
+       value="<?php echo $search; ?>">
+
+<button type="submit">
+Search
+</button>
+
+</form>
+
+<br>
+
+<!-- DISPLAY POSTS -->
 
 <?php
 while($row=mysqli_fetch_assoc($result))
@@ -92,6 +153,28 @@ Delete
 <?php
 }
 ?>
+
+<!-- PAGINATION -->
+
+<div class="pagination">
+
+<?php
+
+for($i = 1; $i <= $total_pages; $i++)
+{
+?>
+
+<a href="?page=<?php echo $i; ?>&search=<?php echo $search; ?>">
+
+<?php echo $i; ?>
+
+</a>
+
+<?php
+}
+?>
+
+</div>
 
 </div>
 

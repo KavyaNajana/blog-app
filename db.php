@@ -1,17 +1,19 @@
 <?php
 
+/* ---------------- DATABASE CONNECTION ---------------- */
+
 $conn = mysqli_connect(
     "localhost",
     "root",
     "",
-    "blog"
+    "blog_db"
 );
 
-if(!$conn){
-    die("Connection Failed");
+/* ---------------- CHECK CONNECTION ---------------- */
+
+if(!$conn)
+{
+    die("Connection Failed : " . mysqli_connect_error());
 }
 
 ?>
-<html>
-    <link rel="stylesheet" href="style.css">
-</html>
